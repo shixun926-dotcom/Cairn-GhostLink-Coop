@@ -1,0 +1,135 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    在动手之前先改一个地方：把 GameDir 指向你的实际安装目录。
+    其余配置一般无需改动；若游戏是 IL2CPP，仍然可用本工程编译（IL2CPP 构建同样自带
+    *_Data/Managed 下的引用程序集），只是运行时需要 BepInEx 6 而不是 BepInEx 5。
+
+    编译：
+      dotnet build -c Release
+
+    产物：
+      bin/Release/netstandard2.1/GhostLink.Unity.dll
+      bin/Release/netstandard2.1/GhostLink.Core.dll
+    两个 dll 一起放进 <游戏>/BepInEx/plugins/GhostLink/
+  -->
+
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <AssemblyName>GhostLink.Unity</AssemblyName>
+    <RootNamespace>GhostLink.Client</RootNamespace>
+
+    <!-- ↓↓↓ 改成本机实际路径 ↓↓↓ -->
+    <GameDir Condition="'$(GameDir)' == ''">E:\gsdy\GAME13253</GameDir>
+    <!-- ↑↑↑ 改成本机实际路径 ↑↑↑ -->
+
+    <!-- Il2Cpp=true：IL2CPP 构建（引用 BepInEx/interop 与 BepInEx 6），否则 Mono（BepInEx 5） -->
+    <Il2Cpp Condition="'$(Il2Cpp)' == ''">false</Il2Cpp>
+
+    <!-- IL2CPP 的引用程序集由 BepInEx 首次运行时生成到 BepInEx\interop -->
+    <ManagedDir Condition="'$(ManagedDir)' == '' and '$(Il2Cpp)' == 'true'">$(GameDir)\BepInEx\interop</ManagedDir>
+    <ManagedDir Condition="'$(ManagedDir)' == ''">$(GameDir)\Cairn_Data\Managed</ManagedDir>
+    <BepInExDir Condition="'$(BepInExDir)' == ''">$(GameDir)\BepInEx</BepInExDir>
+
+    <!-- 若不想编 BepInEx 入口（例如放进自己的 Unity 工程），传 -p:IncludeBepInExPlugin=false -->
+    <IncludeBepInExPlugin Condition="'$(IncludeBepInExPlugin)' == ''">true</IncludeBepInExPlugin>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Il2Cpp)' == 'true'">
+    <DefineConstants>$(DefineConstants);GHOSTLINK_IL2CPP</DefineConstants>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\GhostLink.Core\GhostLink.Core.csproj" />
+  </ItemGroup>
+
+  <!-- Unity 与 BepInEx 的程序集绝不能复制进插件目录：会出现第二份 UnityEngine 导致游戏崩溃 -->
+  <ItemGroup>
+    <Reference Include="UnityEngine">
+      <HintPath>$(ManagedDir)\UnityEngine.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.CoreModule">
+      <HintPath>$(ManagedDir)\UnityEngine.CoreModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.IMGUIModule">
+      <HintPath>$(ManagedDir)\UnityEngine.IMGUIModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.PhysicsModule">
+      <HintPath>$(ManagedDir)\UnityEngine.PhysicsModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.TextRenderingModule">
+      <HintPath>$(ManagedDir)\UnityEngine.TextRenderingModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.InputLegacyModule">
+      <HintPath>$(ManagedDir)\UnityEngine.InputLegacyModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.JSONSerializeModule">
+      <HintPath>$(ManagedDir)\UnityEngine.JSONSerializeModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.AnimationModule">
+      <HintPath>$(ManagedDir)\UnityEngine.AnimationModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(IncludeBepInExPlugin)' == 'true' and '$(Il2Cpp)' != 'true'">
+    <Reference Include="BepInEx">
+      <HintPath>$(BepInExDir)\core\BepInEx.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <!-- IL2CPP：interop 程序集的基类型来自 Il2Cppmscorlib，必须显式引用才能解析 UnityEngine.Object -->
+  <ItemGroup Condition="'$(Il2Cpp)' == 'true'">
+    <Reference Include="Il2Cppmscorlib">
+      <HintPath>$(ManagedDir)\Il2Cppmscorlib.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Il2CppSystem">
+      <HintPath>$(ManagedDir)\Il2CppSystem.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="TheGameBakers.Cairn.Global">
+      <HintPath>$(ManagedDir)\TheGameBakers.Cairn.Global.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="TheGameBakers.Cairn.Utilities.SingletonBase">
+      <HintPath>$(ManagedDir)\TheGameBakers.Cairn.Utilities.SingletonBase.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <!-- IL2CPP：BepInEx 6 的核心组件，位于 BepInEx\core -->
+  <ItemGroup Condition="'$(IncludeBepInExPlugin)' == 'true' and '$(Il2Cpp)' == 'true'">
+    <Reference Include="BepInEx.Core">
+      <HintPath>$(BepInExDir)\core\BepInEx.Core.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="BepInEx.Unity.IL2CPP">
+      <HintPath>$(BepInExDir)\core\BepInEx.Unity.IL2CPP.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Il2CppInterop.Common">
+      <HintPath>$(BepInExDir)\core\Il2CppInterop.Common.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Il2CppInterop.Runtime">
+      <HintPath>$(BepInExDir)\core\Il2CppInterop.Runtime.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(IncludeBepInExPlugin)' != 'true'">
+    <Compile Remove="GhostLinkPlugin.cs" />
+  </ItemGroup>
+
+</Project>

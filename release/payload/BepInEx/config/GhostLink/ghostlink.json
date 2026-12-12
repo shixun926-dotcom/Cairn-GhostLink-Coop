@@ -1,0 +1,26 @@
+{
+  "net": {
+    "playerName": "@auto",
+    "port": 47770,
+    "tickRate": 20,
+    "adaptiveTick": true,
+    "minTickRate": 10,
+    "maxTickRate": 30,
+    "interpDelayMs": 100.0,
+    "staleMs": 1200,
+    "peerTimeoutMs": 5000,
+    "maxExtrapolateMs": 250,
+    "enableDiscovery": true,
+    "discoveryIntervalMs": 2000,
+    "manualPeers": [],
+    "maxPeers": 8,
+    "allowEndpointMigration": true,
+    "verbose": false
+  },
+  "bindMode": "Auto",
+  "localPlayerNameHint": "",
+  "showNameplates": true,
+  "ghostHeight": 1.8,
+  "ghostRadius": 0.22,
+  "enableHotkeys": true
+}

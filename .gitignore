@@ -1,0 +1,15 @@
+# .NET build artifacts
+**/bin/
+**/obj/
+*.user
+*.suo
+*.cache
+.vs/
+
+# Release archives & local logs
+release/*.zip
+release/dist/*.dll
+release/payload/BepInEx/plugins/GhostLink/*.dll
+*.log
+.DS_Store
+Thumbs.db
